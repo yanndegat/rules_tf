@@ -2,7 +2,7 @@ load("@rules_tf//tf/toolchains/terraform:toolchain.bzl", "terraform_download")
 load("@rules_tf//tf/toolchains/tflint:toolchain.bzl", "tflint_download")
 load("@rules_tf//tf/toolchains/tfdoc:toolchain.bzl", "tfdoc_download")
 load("@rules_tf//tf/toolchains/tofu:toolchain.bzl", "tofu_download")
-load("@rules_tf//tf:toolchains.bzl", "tf_toolchains")
+load("@rules_tf//tf:toolchains.bzl", "platforms", "tf_toolchains")
 load("@rules_tf//tf:versions.bzl", "TFDOC_VERSION")
 load("@rules_tf//tf:versions.bzl", "TFLINT_VERSION")
 
@@ -42,7 +42,9 @@ def _tf_repositories(ctx):
     terraform_toolchains = []
     tofu_toolchains = []
 
-    for module in ctx.modules:
+    # Keep @tf_toolchains//:all available on hosts without toolchain definitions.
+    modules = ctx.modules if host_platform in platforms else []
+    for module in modules:
         for index, version_tag in enumerate(module.tags.download):
             tf_repo_name = _repo_name(
                 module=module,
